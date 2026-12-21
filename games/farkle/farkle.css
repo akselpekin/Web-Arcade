@@ -40,6 +40,9 @@ button.quiet { border: 0; padding: 8px 0 8px 12px; background: transparent; colo
 .die:disabled { opacity: 1; }
 .die:hover:not(:disabled), .die[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
 .die[aria-pressed="true"] { box-shadow: 0 0 0 3px #111, 0 0 0 5px var(--accent); transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .die[aria-pressed="true"] { transform: none; }
+}
 .pip { border-radius: 50%; background: currentColor; }
 .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border-top: 1px solid #333; padding-top: 18px; }
 .points span { display: block; color: #aaa; font-size: 11px; }

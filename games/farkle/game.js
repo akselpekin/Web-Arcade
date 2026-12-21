@@ -6,6 +6,7 @@ const pips = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7,
 let game = null;
 let selected = new Set();
 let cpuTimer = null;
+const cpuDelay = { ready: 800, roll: 1200, preview: 1600 };
 
 function cancelCPU() {
   clearTimeout(cpuTimer);
@@ -47,7 +48,8 @@ function render() {
   }));
   $('turn-title').textContent = game.phase === 'over' ? `${game.names[game.winner]} won!` : `${game.names[game.current]} · turn`;
   $('phase-label').textContent = game.phase === 'over' ? 'Game over' : game.isCPU && game.phase !== 'ended' ? 'CPU playing' : game.phase === 'ended' ? 'Turn over' : game.phase === 'ready' ? 'Ready' : 'Select dice';
-  $('status').textContent = game.message;
+  $('status').textContent = game.isCPU && game.phase === 'ready'
+    ? 'CPU is rolling six dice…' : game.message;
   $('turn-score').textContent = format(game.turnScore);
   $('dice').replaceChildren(...game.roll.map((value, index) => {
     const button = document.createElement('button');
@@ -79,13 +81,38 @@ function render() {
   scheduleCPU();
 }
 
+function previewCPU() {
+  const { indices, score, remaining, bank } = game.cpuDecision();
+  selected = new Set(indices);
+  updateSelection();
+
+  const dice = indices.map(i => game.roll[i]).join(' · ');
+  const total = format(game.turnScore + score);
+  const action = bank ? `Banking ${total} points.`
+    : remaining ? `Rolling ${remaining} dice with ${total} at risk.`
+      : `Hot dice! Rolling all six with ${total} at risk.`;
+  $('status').textContent = `CPU keeps ${dice} for ${format(score)} points. ${action}`;
+
+  // Commit exactly the selection on screen, once the player has seen it.
+  cpuTimer = setTimeout(() => {
+    game.act(indices, bank);
+    render();
+  }, cpuDelay.preview);
+}
+
 function scheduleCPU() {
   cancelCPU();
-  if (!game.isCPU || !['ready', 'select'].includes(game.phase)) return;
-  cpuTimer = setTimeout(() => {
-    game.cpuStep();
-    render();
-  }, 950);
+  if (!game.isCPU) return;
+  if (game.phase === 'ready') {
+    cpuTimer = setTimeout(() => {
+      game.cpuStep();
+      render();
+    }, cpuDelay.ready);
+  } else if (game.phase === 'select') {
+    // A page restored from the back/forward cache may already show a preview.
+    if (selected.size) previewCPU();
+    else cpuTimer = setTimeout(previewCPU, cpuDelay.roll);
+  }
 }
 
 function startGame(event) {

@@ -78,7 +78,8 @@ export class FarkleGame {
       this.record(`${prefix}${this.names[this.current]}: Farkle! ${lost} unbanked points lost.`);
     } else {
       this.phase = 'select';
-      this.record(`${prefix}${this.names[this.current]} rolled ${this.roll.join(' · ')}. Select scoring dice.`);
+      const prompt = this.isCPU ? '' : ' Select scoring dice.';
+      this.record(`${prefix}${this.names[this.current]} rolled ${this.roll.join(' · ')}.${prompt}`);
     }
   }
 
@@ -125,12 +126,18 @@ export class FarkleGame {
     return true;
   }
 
+  cpuDecision() {
+    if (!this.isCPU || this.phase !== 'select') return null;
+    const { indices, score } = bestSelection(this.roll);
+    const remaining = this.roll.length - indices.length;
+    const bank = cpuShouldBank(this.turnScore + score, remaining || 6, indices.length);
+    return { indices, score, remaining, bank };
+  }
+
   cpuStep() {
     if (!this.isCPU) return false;
     if (this.phase === 'ready') return this.startTurn();
-    if (this.phase !== 'select') return false;
-    const best = bestSelection(this.roll);
-    const remaining = this.roll.length - best.indices.length || 6;
-    return this.act(best.indices, cpuShouldBank(this.turnScore + best.score, remaining, best.indices.length));
+    const decision = this.cpuDecision();
+    return decision ? this.act(decision.indices, decision.bank) : false;
   }
 }
