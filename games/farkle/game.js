@@ -6,7 +6,7 @@ const pips = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7,
 let game = null;
 let selected = new Set();
 let cpuTimer = null;
-const cpuDelay = { ready: 800, roll: 1200, preview: 1600 };
+const cpuDelay = { ready: 1200, roll: 2400, preview: 3600 };
 
 function cancelCPU() {
   clearTimeout(cpuTimer);
