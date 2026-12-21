@@ -93,7 +93,6 @@ function previewCPU() {
       : `Hot dice! Rolling all six with ${total} at risk.`;
   $('status').textContent = `CPU keeps ${dice} for ${format(score)} points. ${action}`;
 
-  // Commit exactly the selection on screen, once the player has seen it.
   cpuTimer = setTimeout(() => {
     game.act(indices, bank);
     render();
