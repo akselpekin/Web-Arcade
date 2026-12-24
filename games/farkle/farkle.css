@@ -26,7 +26,7 @@ button:disabled { opacity: .38; cursor: not-allowed; }
 .hint, .shortcuts { font-size: 12px; }
 .game-heading, .table-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .game-heading { margin-bottom: 12px; font-size: 12px; }
-button.quiet { border: 0; padding: 8px 0 8px 12px; background: transparent; color: #bbb; font-size: 12px; }
+button.quiet { border: 0; padding: 8px 12px; background: transparent; color: #bbb; font-size: 12px; }
 .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
 .player { padding: 16px 20px; border: 1px solid #363636; border-radius: 6px; background: #101010; }
 .player.active { border-color: var(--accent); }

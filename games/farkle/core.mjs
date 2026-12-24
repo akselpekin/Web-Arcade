@@ -31,8 +31,9 @@ export function bestSelection(roll) {
   return best;
 }
 
-export function cpuShouldBank(turnScore, remaining, keptCount) {
-  return turnScore >= 1000 || remaining <= 2 || keptCount >= 5;
+export function cpuShouldBank(turnScore, remaining) {
+  // Zero remaining means hot dice, so the next roll uses all six.
+  return turnScore >= 1000 || (remaining > 0 && remaining <= 2);
 }
 
 export class FarkleGame {
@@ -130,7 +131,9 @@ export class FarkleGame {
     if (!this.isCPU || this.phase !== 'select') return null;
     const { indices, score } = bestSelection(this.roll);
     const remaining = this.roll.length - indices.length;
-    const bank = cpuShouldBank(this.turnScore + score, remaining || 6, indices.length);
+    const turnScore = this.turnScore + score;
+    const canWin = this.totals[this.current] + turnScore >= this.target;
+    const bank = cpuShouldBank(turnScore, remaining) || (remaining === 0 && canWin);
     return { indices, score, remaining, bank };
   }
 
